@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Thunder Clap{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/creator-info.css"></head><body>
+<header class="public-header"><a class="brand" href="/">✳ Thunder Clap</a><nav><a href="/">Home</a> <a href="/discover">Discover</a> {% if viewer %}<a href="/users/{{ viewer.username }}">Profile</a><form action="/logout" method="post" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button>Log out</button></form>{% else %}<a href="/login">Log in</a> <a href="/register">Join</a>{% endif %}</nav></header>
+<main class="public-main">{% if message %}<p class="notice">{{ message }}</p>{% endif %}{% block content %}{% endblock %}</main>
+<script src="/static/boss-mode.js" defer></script><script src="/static/creator-info.js" defer></script><script src="/static/create-post.js" defer></script></body></html>

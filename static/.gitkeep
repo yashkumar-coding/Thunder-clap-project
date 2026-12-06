@@ -1,0 +1,1 @@
+Static assets are served by Vercel from the repository root via vercel.json routes.

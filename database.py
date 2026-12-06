@@ -1,8 +1,16 @@
-import sqlite3
 from pathlib import Path
+import os
+import sqlite3
 
 
-DATABASE_PATH = Path(__file__).resolve().parent / "thunder_clap.db"
+# Vercel's deployment filesystem is read-only. Keep the SQLite database under
+# /tmp so the function can initialize; use an external database for persistence.
+if os.environ.get("VERCEL"):
+    DATA_DIR = Path(os.environ.get("THUNDER_CLAP_DATA_DIR", "/tmp/thunder-clap-data"))
+else:
+    DATA_DIR = Path(__file__).resolve().parent
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DATABASE_PATH = DATA_DIR / "thunder_clap.db"
 
 
 class ClosingConnection(sqlite3.Connection):

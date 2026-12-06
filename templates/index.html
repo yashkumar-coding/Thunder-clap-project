@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Thunder Clap{% endblock %}
+{% block content %}
+{% if viewer %}
+<section class="feed-layout"><div class="feed-column">
+  <h1>The feed</h1><p>Welcome, {{ viewer.display_name }}.</p>
+  <section class="share-card" id="share"><h2>Share a moment</h2>
+    <form action="/posts" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="file" name="image" aria-label="Choose a file to post">
+      <input name="link_url" type="url" placeholder="https://example.com">
+      <textarea name="caption" maxlength="2000" placeholder="Write a caption..."></textarea>
+      <button class="button button-dark" type="submit">Post it</button>
+    </form>
+  </section>
+  <h2>Fresh from your circle</h2>
+  {% for post in posts %}<article class="post-card" id="post-{{ post.id }}">
+    <p><a href="/users/{{ post.username }}"><strong>{{ post.display_name }}</strong></a> · {{ post.created_at }}</p>
+    {% if post.media_url %}<a href="{{ post.media_url }}">{{ post.original_filename }}</a>{% endif %}
+    {% if post.link_preview %}<p><a href="{{ post.link_preview.url }}" rel="noopener noreferrer">{{ post.link_preview.domain }}</a></p>{% endif %}
+    {% if post.caption %}<p>{{ post.caption_html|safe }}</p>{% endif %}
+    <p>{{ post.like_count }} likes · {{ post.comment_count }} comments</p>
+    <form action="/posts/{{ post.id }}/like" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">{{ "Unlike" if post.liked else "Like" }}</button></form>
+    <form action="/posts/{{ post.id }}/comments" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input name="body" maxlength="500" required><button>Comment</button></form>
+  </article>{% else %}<p>No posts yet. Find people to follow!</p>{% endfor %}
+</div></section>
+{% else %}<section class="landing"><h1>Life’s better when we share it.</h1><p>A social space for your people.</p><a class="button button-dark" href="/register">Join the circle</a> <a href="/login">Log in</a></section>{% endif %}
+{% endblock %}

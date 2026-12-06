@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Join Thunder Clap{% endblock %}{% block content %}
+<section class="auth-layout"><div class="auth-panel"><h1>Join the circle</h1>{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form action="/register" method="post" class="auth-form"><label>Your name<input name="display_name" maxlength="60" required></label><label>Username<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required></label><label>Password<input type="password" name="password" minlength="8" maxlength="128" required></label><button class="button button-dark" type="submit">Create account</button></form><p>Already have an account? <a href="/login">Log in</a></p></div></section>
+{% endblock %}

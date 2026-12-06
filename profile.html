@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.display_name }} · Thunder Clap{% endblock %}
+{% block content %}
+<section class="profile-page">
+  <header class="profile-header">
+    <span class="avatar avatar-profile">{{ profile.username[0]|upper }}</span>
+    <div class="profile-details">
+      <div class="profile-title">
+        <div>
+          <h1>{{ profile.display_name }}{% if profile.is_boss %} <span class="boss-badge">👑 Boss</span>{% endif %}</h1>
+          <span>@{{ profile.username }}</span>
+        </div>
+        {% if viewer and viewer.id != profile.id and profile.is_active %}<form action="/users/{{ profile.id }}/follow"
+          method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button
+            class="button {% if profile.followed %}button-light{% else %}button-dark{% endif %} button-small"
+            type="submit">{{ "Following" if profile.followed else "Follow" }}</button></form>{% endif %}
+        {% if viewer and viewer.is_boss and boss_mode and viewer.id != profile.id %}<form
+          action="/boss/users/{{ profile.id }}/toggle-status" method="post"
+          onsubmit="return confirm('{% if profile.is_active %}Deactivate{% else %}Reactivate{% endif %} this account?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button
+            class="button button-small {% if profile.is_active %}boss-danger-button{% else %}button-light{% endif %}"
+            type="submit">{{ "Deactivate Account" if profile.is_active else "Reactivate Account" }}</button></form>{%
+        endif %}
+      </div>
+      {% if not profile.is_active %}<span class="deactivated-badge">Deactivated Account</span>{% endif %}
+      {% if profile.bio %}<p class="profile-bio">{{ profile.bio }}</p>{% endif %}
+      <div class="profile-stats"><span><strong>{{ profile.post_count }}</strong> posts</span><span><strong>{{
+            profile.follower_count }}</strong> followers</span><span><strong>{{ profile.following_count }}</strong>
+          following</span></div>
+    </div>
+  </header>
+  <div class="profile-posts-heading"><span>✳</span> MOMENTS</div>
+  {% if not profile.is_active %}
+  <div class="empty-state profile-empty">
+    <div class="empty-art"><span>♛</span></div>
+    <h2>Deactivated Account</h2>
+    <p>This profile and its posts are hidden.</p>
+  </div>
+  {% elif posts %}
+  <div class="profile-grid">{% for post in posts %}<a class="profile-tile" href="/#post-{{ post.id }}">{% if
+      post.media_type == "image" %}<img src="{{ post.media_url }}"
+        alt="{{ post.caption or ('Photo by ' ~ profile.username) }}" loading="lazy">{% else %}<div
+        class="profile-file-icon">{{ post.file_icon }}</div>{% endif %}<span>♡ {{ post.like_count }}</span></a>{% endfor
+    %}</div>
+  {% else %}
+  <div class="empty-state profile-empty">
+    <div class="empty-art"><span>☼</span></div>
+    <h2>No moments posted yet</h2>
+    <p>When {{ "you" if viewer and viewer.id == profile.id else profile.display_name }} shares a photo, it will show up
+      here.</p>{% if viewer and viewer.id == profile.id %}<a class="button button-dark" href="/#share">Share a moment
+      <span>↗</span></a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

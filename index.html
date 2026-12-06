@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Home · Thunder Clap{% endblock %}
+{% block content %}
+{% if viewer %}
+<div class="feed-layout">
+  <section class="feed-column">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">YOUR DAILY DOSE OF GOOD</p>
+        <h1>The feed</h1>
+      </div>
+      <a class="button button-dark button-small" href="#share">＋ <span>Share a moment</span></a>
+    </div>
+    <div class="welcome-strip">
+      <div class="welcome-icon">✳</div>
+      <div><strong>Good things happen when we share.</strong>
+        <p>Catch up with your people, or add a little joy to their day.</p>
+      </div>
+    </div>
+    <section class="share-card" id="share">
+      <div class="share-head"><span class="avatar">{{ viewer.username[0]|upper }}</span>
+        <div><strong>Share a moment</strong><small>Show your circle what you're up to</small></div>
+      </div>
+      <form action="/posts" method="post" enctype="multipart/form-data" class="share-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="file-picker" id="file-drop-zone"><span class="file-icon"
+            id="file-picker-icon">▧</span><span><strong id="file-picker-title">Choose a file</strong><small
+              id="file-picker-hint">Any file type · up to 50 MB ·
+              or drop it here</small></span><input type="file" name="image" id="post-file-input"
+            aria-label="Choose a file to post"></label>
+        <div class="post-preview" id="post-preview" hidden aria-live="polite"></div>
+        <label class="link-input-label" for="post-link-input">Add a link <span>optional</span></label>
+        <input class="link-input" type="text" inputmode="url" name="link_url" id="post-link-input" maxlength="2048"
+          placeholder="https://example.com">
+        <div class="post-preview" id="link-preview" hidden aria-live="polite"></div>
+        <textarea name="caption" maxlength="2000" rows="2" placeholder="Write a caption..."></textarea>
+        <div class="share-footer"><span>Be kind. Be you.</span><button class="button button-dark" type="submit">Post it
+            <span>↗</span></button></div>
+      </form>
+    </section>
+    <div class="feed-heading">
+      <h2>Fresh from your circle</h2><a href="/discover">Find people <span>↗</span></a>
+    </div>
+    {% for post in posts %}
+    <article class="post-card" id="post-{{ post.id }}">
+      <header class="post-header">
+        <a class="avatar" href="/users/{{ post.username }}">{{ post.username[0]|upper }}</a>
+        <div class="post-author"><a href="/users/{{ post.username }}"><strong>{{ post.display_name
+              }}</strong></a><small>@{{ post.username }}{% if post.author_is_boss %} <span class="boss-badge">👑
+              Boss</span>{% endif %} · {{ post.created_at }}</small></div>
+        {% if boss_mode %}
+        <form class="boss-delete-form" action="/boss/posts/{{ post.id }}/delete" method="post"
+          onsubmit="return confirm('Permanently delete this post?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="boss-delete-button" type="submit" aria-label="Boss Delete post">🗑 Boss Delete</button>
+        </form>
+        {% endif %}
+        <span class="post-menu" aria-hidden="true">···</span>
+      </header>
+      <div class="post-media">
+        {% if post.media_type == "image" %}
+        <img class="post-image" src="{{ post.media_url }}" alt="Photo shared by {{ post.username }}" loading="lazy">
+        {% elif post.media_type == "video" %}
+        <video class="post-video" controls playsinline preload="metadata">
+          <source src="{{ post.media_url }}"
+            type="{{ {'mp4': 'video/mp4', 'webm': 'video/webm', 'mov': 'video/quicktime'}.get(post.original_filename.rsplit('.', 1)[-1].lower(), 'application/octet-stream') }}">
+          Your browser can't play this video. <a href="{{ post.media_url }}?download=1">Download it</a>.
+        </video>
+        {% elif post.media_type == "audio" %}
+        <div class="audio-card">
+          <div class="audio-cover">♫</div>
+          <div class="audio-track"><strong>{{ post.original_filename }}</strong><small>Audio · {{ post.formatted_size
+              }}</small><audio controls preload="metadata" src="{{ post.media_url }}">Your browser can't play this
+              audio.</audio></div>
+        </div>
+        {% elif post.media_type == "document" or post.media_type == "file" %}
+        <div class="file-attachment">
+          <span class="file-badge badge-{{ post.file_badge }}">{{ post.file_icon }}</span>
+          <span class="attachment-details"><strong>{{ post.original_filename or "File attachment" }}</strong><small>{{
+              post.file_label }} · {{ post.formatted_size }}</small></span>
+          <span class="attachment-actions"><a class="attachment-button" href="{{ post.media_url }}" target="_blank"
+              rel="noopener noreferrer">Open</a><a class="attachment-button attachment-download"
+              href="{{ post.media_url }}?download=1">Download</a></span>
+        </div>
+        {% endif %}
+        {% if post.link_preview %}
+        <a class="link-preview-card" href="{{ post.link_preview.url }}" target="_blank" rel="noopener noreferrer">
+          <span class="link-preview-icon">↗</span><span class="link-preview-details"><strong>{{ post.link_preview.domain
+              }}</strong><small>{{ post.link_preview.url }}</small></span><span class="link-preview-arrow">↗</span>
+        </a>
+        {% endif %}
+      </div>
+      <div class="post-content">
+        <div class="post-actions">
+          <form action="/posts/{{ post.id }}/like" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="icon-button like-button {% if post.liked %}liked{% endif %}" type="submit"
+              aria-label="{% if post.liked %}Unlike{% else %}Like{% endif %} this post">{{ "♥" if post.liked else "♡"
+              }}</button>
+          </form>
+          <a class="icon-button comment-jump" href="#comment-{{ post.id }}" aria-label="Comment">○</a>
+          <span class="post-spacer"></span><span class="save-icon" aria-hidden="true">⌑</span>
+        </div>
+        <strong class="like-count">{{ post.like_count }} {{ "like" if post.like_count == 1 else "likes" }}</strong>
+        {% if post.caption %}<p class="caption"><a href="/users/{{ post.username }}"><strong>{{ post.username
+              }}</strong></a> {{ post.caption_html|safe }}</p>{% endif %}
+        {% if post.comment_count > 0 %}<div class="comment-list">
+          {% for comment in post.comments %}
+          <div class="comment-row">
+            <p><a href="/users/{{ comment.username }}"><strong>{{ comment.username }}</strong></a>{% if
+              comment.author_is_boss %} <span class="boss-badge">👑 Boss</span>{% endif %} {{ comment.body }}</p>
+            {% if boss_mode %}
+            <form class="boss-delete-form" action="/boss/comments/{{ comment.id }}/delete" method="post"
+              onsubmit="return confirm('Permanently delete this comment?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="boss-delete-icon" type="submit" aria-label="Boss Delete comment"
+                title="Boss Delete">🗑</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+          {% if not boss_mode and post.comment_count > 4 %}<small>And {{ post.comment_count - 4 }} more
+            comments</small>{% endif %}
+        </div>{% endif %}
+        <form class="comment-form" id="comment-{{ post.id }}" action="/posts/{{ post.id }}/comments" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="text" name="body" maxlength="500" placeholder="Add a kind comment..." aria-label="Comment"
+            required>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-art"><span>✳</span><span>☼</span><span>♡</span></div>
+      <p class="eyebrow">A LITTLE SPACE TO GROW</p>
+      <h2>Your feed starts here</h2>
+      <p>Post your first moment or find a few people to follow. The good stuff comes from your circle.</p>
+      <a class="button button-dark" href="/discover">Discover people <span>↗</span></a>
+    </div>
+    {% endfor %}
+  </section>
+  <aside class="feed-aside">
+    <div class="aside-profile">
+      <a class="avatar avatar-large" href="/users/{{ viewer.username }}">{{ viewer.username[0]|upper }}</a>
+      <div><a href="/users/{{ viewer.username }}"><strong>{{ viewer.display_name }}</strong></a><small>@{{
+          viewer.username }}</small></div>
+      <a class="aside-arrow" href="/users/{{ viewer.username }}">↗</a>
+    </div>
+    <div class="aside-note"><span class="eyebrow">A THUNDER CLAP THOUGHT</span>
+      <div class="thought-mark">“</div>
+      <p>Small moments make the best stories. Thanks for sharing yours.</p><span class="note-spark">✳</span>
+    </div>
+    <div class="aside-links"><a href="/discover">Find your people <span>↗</span></a><small>THUNDER CLAP · MADE FOR GOOD
+        MOMENTS</small></div>
+  </aside>
+</div>
+{% else %}
+<section class="landing">
+  <div class="landing-copy">
+    <p class="eyebrow">A SOCIAL SPACE FOR YOUR PEOPLE</p>
+    <h1>Life's better<br>when we <span>share it.</span></h1>
+    <p class="landing-description">Little wins, big adventures, everyday bits. Make a circle, share a moment, and keep
+      up with the people who make your world brighter.</p>
+    <div class="landing-actions"><a class="button button-dark" href="/register">Find your people <span>↗</span></a><a
+        class="button button-light" href="/login">I have an account</a></div>
+    <div class="landing-footnote"><span class="mini-avatars"><i>T</i><i>C</i><i>+</i></span><span>A fresh little corner
+        of the internet.</span></div>
+  </div>
+  <div class="landing-art" aria-label="Colorful abstract illustration">
+    <div class="art-sun"></div>
+    <div class="art-blob"></div>
+    <div class="art-orbit orbit-one"></div>
+    <div class="art-orbit orbit-two"></div>
+    <div class="art-spark spark-one">✳</div>
+    <div class="art-spark spark-two">✦</div>
+    <div class="art-spark spark-three">✳</div>
+    <div class="art-note note-one"><span>♡</span><small>good energy</small></div>
+    <div class="art-note note-two"><span>↗</span><small>your people</small></div>
+    <div class="art-caption"><span>01 / EVERYDAY MAGIC</span><strong>Make room for<br>the good stuff.</strong></div>
+  </div>
+</section>
+{% endif %}
+<script src="/static/create-post.js" defer></script>
+{% endblock %}

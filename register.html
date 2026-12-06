@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Join Thunder Clap{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-visual auth-visual-warm"><span class="eyebrow">YOUR PEOPLE. YOUR MOMENTS.</span>
+    <div class="auth-graphic">☼<span>✦</span></div>
+    <h2>Make a little<br>noise for joy.</h2>
+    <p>Share the everyday magic with the people who get you.</p>
+  </div>
+  <div class="auth-panel"><a class="back-link" href="/">← Back home</a>
+    <p class="eyebrow">COME ON IN</p>
+    <h1>Join the circle</h1>
+    <p class="auth-intro">Your own bright corner starts right here.</p>
+    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+    <form class="auth-form" action="/register" method="post">
+      <label>Your name<input type="text" name="display_name" autocomplete="name" maxlength="60" required
+          autofocus></label>
+      <label>Username<input type="text" name="username" autocomplete="username" minlength="3" maxlength="24"
+          pattern="[A-Za-z0-9_]{3,24}" aria-describedby="username-hint" required><small id="username-hint">3-24 letters,
+          numbers or underscores.</small></label>
+      <label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128"
+          required><small>At least 8 characters.</small></label>
+      <button class="button button-dark button-wide" type="submit">Create my account <span>↗</span></button>
+    </form>
+    <p class="auth-switch">Already one of us? <a href="/login">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

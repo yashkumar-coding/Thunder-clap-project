@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Discover · Thunder Clap{% endblock %}
+{% block content %}
+<section class="discover-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">GOOD PEOPLE, GOOD ENERGY</p>
+      <h1>Find your circle</h1>
+    </div>
+  </div>
+  <p class="discover-intro">Meet people, follow their moments, and make this little corner yours.</p>
+  <form class="search-form" action="/discover" method="get"><span>⌕</span><input type="search" name="q"
+      value="{{ query }}" placeholder="Search names or usernames..." aria-label="Search people"><button
+      class="button button-dark button-small" type="submit">Search</button></form>
+  <div class="people-grid">
+    {% for person in people %}
+    <article class="person-card">
+      <a class="avatar avatar-large" href="/users/{{ person.username }}">{{ person.username[0]|upper }}</a>
+      <a class="person-name" href="/users/{{ person.username }}">{{ person.display_name }}{% if person.is_boss %} <span
+          class="boss-badge">👑 Boss</span>{% endif %}</a><span class="person-handle">@{{ person.username }}</span>
+      <p>{{ person.bio or "Here for the good moments." }}</p>
+      <form action="/users/{{ person.id }}/follow" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button {% if person.following %}button-light{% else %}button-dark{% endif %} button-small"
+          type="submit">{{ "Following" if person.following else "Follow" }}</button>
+      </form>
+    </article>
+    {% else %}
+    <div class="empty-state compact-empty">
+      <div class="empty-art"><span>✳</span><span>♡</span></div>
+      <h2>No people found just yet</h2>
+      <p>Try another search, or invite a friend to join your circle.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

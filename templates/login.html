@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in · Thunder Clap{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-visual"><span class="eyebrow">GOOD TO HAVE YOU BACK</span>
+    <div class="auth-graphic">✳<span>♡</span></div>
+    <h2>Your circle<br>missed you.</h2>
+    <p>Pick up right where the good moments are.</p>
+  </div>
+  <div class="auth-panel"><a class="back-link" href="/">← Back home</a>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h1>Log in</h1>
+    <p class="auth-intro">Your people are just a moment away.</p>
+    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+    <form class="auth-form" action="/login" method="post">
+      <label>Username<input type="text" name="username" autocomplete="username" minlength="3" maxlength="24" required
+          autofocus></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button button-dark button-wide" type="submit">Log in <span>↗</span></button>
+    </form>
+    <p class="auth-switch">New around here? <a href="/register">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

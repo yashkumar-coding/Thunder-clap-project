@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Boss Control Panel · Thunder Clap{% endblock %}
+{% block content %}
+<section class="boss-panel">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">👑 BOSS MODE ACTIVE</p>
+      <h1>Control Panel</h1>
+    </div>
+    <form action="/boss/exit" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button button-light button-small" type="submit">Exit Boss Mode</button>
+    </form>
+  </div>
+  {% if panel_error %}<div class="form-error" role="alert">{{ panel_error }}</div>{% endif %}
+  <section class="boss-section">
+    <div class="boss-section-heading">
+      <div>
+        <p class="eyebrow">COMMUNITY</p>
+        <h2>Account access</h2>
+      </div><span>{{ users|length }} accounts</span>
+    </div>
+    <p class="boss-section-description">Deactivate accounts to immediately end their access, or reactivate them here.
+    </p>
+    <div class="boss-user-list">
+      {% for person in users %}
+      <article class="boss-user-row">
+        <span class="avatar">{{ person.username[0]|upper }}</span>
+        <div class="boss-user-details"><strong>{{ person.display_name }}{% if person.is_boss %} <span
+              class="boss-badge">👑 Boss</span>{% endif %}</strong><small>@{{ person.username }} · {{ "Active" if
+            person.is_active else "Deactivated" }}</small></div>
+        <form action="/boss/users/{{ person.id }}/toggle-status" method="post"
+          onsubmit="return confirm('{% if person.is_active %}Deactivate{% else %}Reactivate{% endif %} @{{ person.username }}?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button
+            class="button button-small {% if person.is_active %}boss-danger-button{% else %}button-light{% endif %}"
+            type="submit">{{ "Deactivate Account" if person.is_active else "Reactivate Account" }}</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="boss-section boss-danger-zone">
+    <div>
+      <p class="eyebrow">DANGER ZONE</p>
+      <h2>Reset the website</h2>
+      <p>This permanently deletes posts, comments, likes, follows, uploads, and regular user accounts. Boss accounts
+        remain so you can keep administering the site.</p>
+    </div>
+    <button class="button boss-danger-button" type="button" data-open-reset-dialog>⚠️ Reset Entire Website</button>
+  </section>
+</section>
+<dialog class="boss-modal" id="reset-dialog" {% if panel_error %}data-auto-open{% endif %}>
+  <form class="boss-modal-content" action="/boss/reset" method="post">
+    <button class="modal-close" type="button" data-close-reset-dialog aria-label="Close dialog">×</button>
+    <span class="boss-modal-crown danger-crown" aria-hidden="true">⚠</span>
+    <p class="eyebrow">THIS CANNOT BE UNDONE</p>
+    <h2>Reset the whole website?</h2>
+    <p>All posts, comments, likes, follows, uploaded files, and non-Boss accounts will be permanently removed.</p>
+    {% if panel_error %}<p class="form-error" role="alert">{{ panel_error }}</p>{% endif %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="reset-confirmation">Type <strong>RESET</strong> to confirm</label>
+    <input id="reset-confirmation" name="confirmation" type="text" autocomplete="off" required>
+    <div class="boss-modal-actions"><button class="button button-light" type="button"
+        data-close-reset-dialog>Cancel</button><button class="button boss-danger-button" type="submit">⚠️ Reset Entire
+        Website</button></div>
+  </form>
+</dialog>
+{% endblock %}
